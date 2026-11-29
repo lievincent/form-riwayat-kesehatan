@@ -218,7 +218,6 @@ $('#fPick').onchange=function(){addFiles(this.files);this.value=''};
 function toJpeg(f){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res({d:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};im.onerror=rej;im.src=f.url})}
 async function exportPdf(){
   var dl=null;try{dl=await claude.use('downloads')}catch(e){}
-  if(!dl){msg('Export PDF hanya tersedia lewat halaman artifact di claude.ai.');return}
   if(!window.jspdf){msg('Library PDF belum termuat. Coba lagi.');return}
   try{
     var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=15,y=M;
@@ -240,7 +239,9 @@ async function exportPdf(){
       }catch(e){msg('PDF lampiran gagal digabung; form dan foto tetap diexport.')}
     }
     var nm=($('#nama').value.trim()||'nasabah').replace(/[^\w\- ]+/g,'').replace(/\s+/g,'_');
-    await dl.save({filename:'Riwayat_Kesehatan_'+nm+'.pdf',data:new Blob([out],{type:'application/pdf'})});
+    var fn='Riwayat_Kesehatan_'+nm+'.pdf',bl=new Blob([out],{type:'application/pdf'});
+    if(dl)await dl.save({filename:fn,data:bl});
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
     msg('PDF siap.');$('#after').classList.remove('hidden');
   }catch(e){msg('Export PDF dibatalkan atau gagal.')}
 }
