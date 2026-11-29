@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Form Riwayat Kesehatan Nasabah</title>
+<style>
+:root{--bg:#f3f6fa;--surf:#fff;--ink:#14213d;--mute:#5b6b83;--line:#d5deea;--acc:#0b4f9c;--accsoft:#e4eefb;--danger:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--surf:#16223a;--ink:#e8eef8;--mute:#9db0cc;--line:#2a3b5c;--acc:#6aa8f5;--accsoft:#1d2f4f;--danger:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0e1626;--surf:#16223a;--ink:#e8eef8;--mute:#9db0cc;--line:#2a3b5c;--acc:#6aa8f5;--accsoft:#1d2f4f;--danger:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3","Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 14px 60px}
+h1{font:700 1.6rem/1.2 "Source Serif 4",Georgia,serif;margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+section{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font:700 1.1rem/1.3 "Source Serif 4",Georgia,serif;margin:0 0 4px;color:var(--acc)}
+.hint{color:var(--mute);font-size:.9rem;margin:0 0 12px}
+label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 4px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{margin:0;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;background:var(--bg)}
+.seg input{accent-color:var(--acc);margin:0}
+.seg label:has(input:checked){background:var(--accsoft);border-color:var(--acc);color:var(--acc)}
+.entries{margin-top:12px}
+.entry{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px 14px;margin-bottom:12px;background:var(--surf)}
+.ehead{display:flex;justify-content:space-between;align-items:center}
+.ehead b{font-size:.98rem}
+.sub2{margin-top:10px;padding-top:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--acc);padding:9px 14px;background:var(--acc);color:var(--bg);font-weight:600}
+button.ghost{background:transparent;color:var(--acc)}
+button.del{background:transparent;color:var(--danger);border-color:var(--line);padding:5px 10px;font-size:.85rem}
+.add{width:100%;border-style:dashed}
+.hidden{display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600}
+.chk input{margin-top:5px;accent-color:var(--acc)}
+.note{background:var(--accsoft);border-radius:10px;padding:12px 14px;font-size:.92rem}
+.note ul{margin:6px 0 0;padding-left:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+#out{width:100%;min-height:200px;margin-top:12px;font:.88rem/1.5 ui-monospace,Menlo,monospace}
+#msg{color:var(--acc);font-weight:600;margin-top:8px;min-height:1.4em}
+.up{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.th{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--bg)}
+.th img{width:100%;height:100px;object-fit:cover;border-radius:6px}
+.th span{display:flex;align-items:center;justify-content:center;width:100%;height:100px;border-radius:6px;background:var(--accsoft);color:var(--acc);font-weight:700}
+.th small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+<main>
+<h1>Form Riwayat Kesehatan Nasabah</h1>
+<p class="sub">Untuk konsultasi dan pengisian SPAJ</p>
+
+<section>
+<h2>Data nasabah</h2>
+<label for="nama">Nama nasabah</label>
+<input type="text" id="nama" autocomplete="off">
+<div class="row">
+<div><label for="tgl">Tanggal lahir</label><input type="date" id="tgl"></div>
+<div><label for="usia">Usia</label><input type="text" id="usia" readonly placeholder="Terisi otomatis"></div>
+</div>
+<div class="row">
+<div><label for="tb">Tinggi badan (cm)</label><input type="text" id="tb" inputmode="decimal"></div>
+<div><label for="bb">Berat badan (kg)</label><input type="text" id="bb" inputmode="decimal"></div>
+</div>
+</section>
+
+<section>
+<h2>A. Riwayat rawat inap</h2>
+<p class="hint">Jika pernah, isi satu kartu untuk setiap penyakit yang berbeda.</p>
+<div class="seg" data-sec="A"><label><input type="radio" name="A" value="Pernah">Pernah</label><label><input type="radio" name="A" value="Tidak Pernah">Tidak pernah</label></div>
+<div class="hidden" id="wrapA"><div class="entries" id="listA"></div><button class="ghost add" id="addA" type="button">+ Tambah penyakit rawat inap</button></div>
+</section>
+
+<section>
+<h2>B. Riwayat rawat jalan</h2>
+<p class="hint">Jika belum pernah rawat inap. Tambahkan kartu baru untuk tiap penyakit yang berbeda.</p>
+<div class="seg"><label><input type="radio" name="B" value="Pernah">Pernah</label><label><input type="radio" name="B" value="Tidak Pernah">Tidak pernah</label></div>
+<div class="hidden" id="wrapB"><div class="entries" id="listB"></div><button class="ghost add" id="addB" type="button">+ Tambah penyakit rawat jalan</button></div>
+</section>
+
+<section>
+<h2>C. Riwayat kecelakaan / operasi</h2>
+<p class="hint">Tambahkan kartu baru untuk tiap kejadian.</p>
+<div class="seg"><label><input type="radio" name="C" value="Pernah">Pernah</label><label><input type="radio" name="C" value="Tidak Pernah">Tidak pernah</label></div>
+<div class="hidden" id="wrapC"><div class="entries" id="listC"></div><button class="ghost add" id="addC" type="button">+ Tambah kejadian</button></div>
+</section>
+
+<section>
+<h2>D. Riwayat medical check-up</h2>
+<div class="seg"><label><input type="radio" name="D" value="Pernah">Pernah</label><label><input type="radio" name="D" value="Tidak Pernah">Tidak pernah</label></div>
+<div class="hidden" id="wrapD">
+<label for="dTahun">Tahun medical check-up</label><input type="text" id="dTahun" inputmode="numeric">
+<label>Ada hasil tidak normal?</label>
+<div class="seg"><label><input type="radio" name="dAbn" value="Ya">Ya</label><label><input type="radio" name="dAbn" value="Tidak">Tidak</label></div>
+<div class="hidden" id="dJelasWrap"><label for="dJelas">Jelaskan</label><textarea id="dJelas"></textarea></div>
+<label class="chk"><input type="checkbox" id="dLamp">Seluruh hasil medical check-up sudah dilampirkan</label>
+</div>
+</section>
+
+<section>
+<h2>E. Catatan tambahan</h2>
+<textarea id="catatan" placeholder="Jika ada"></textarea>
+</section>
+
+<section>
+<h2>Dokumen kesehatan</h2>
+<p class="hint">Foto atau unggah hasil medical check-up, resume medis, dan hasil penunjang lain (gambar atau PDF). File hanya tersimpan di perangkat ini dan ikut masuk ke PDF.</p>
+<div class="up"><button type="button" id="bCam">Ambil foto</button><button type="button" class="ghost" id="bPick">Pilih file / foto</button></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fPick" accept="image/*,application/pdf" multiple hidden>
+<div class="hint" id="fcount">Belum ada file</div>
+<div id="thumbs"></div>
+</section>
+
+<div class="note"><b>Catatan untuk tim</b>
+<ul><li>Data ini dipakai sebagai bahan analisa dan pengisian SPAJ.</li><li>Lampirkan hasil medis, resume medis, dan semua hasil penunjang agar diskusi lebih lancar.</li></ul></div>
+
+<section style="margin-top:16px">
+<h2>Ringkasan</h2>
+<p class="hint">Buat ringkasan teks, lalu salin untuk dikirim ke tim.</p>
+<div class="actions"><button type="button" id="pdf">Export PDF</button><button type="button" class="ghost" id="gen">Buat ringkasan</button><button type="button" class="ghost" id="copy">Salin teks</button><button type="button" class="del" id="reset">Kosongkan form</button></div>
+<div id="msg" role="status"></div>
+<div id="after" class="note hidden" style="margin-top:8px">PDF sudah tersimpan. Kosongkan form untuk nasabah berikutnya?<div class="actions"><button type="button" id="aYes">Ya, kosongkan semua</button><button type="button" class="ghost" id="aNo">Nanti</button></div></div>
+<textarea id="out" readonly></textarea>
+</section>
+</main>
+
+<template id="tA">
+<div class="entry"><div class="ehead"><b class="ttl"></b><button type="button" class="del rm">Hapus</button></div>
+<label>Diagnosis penyakit</label><input type="text" data-k="Diagnosis">
+<div class="row"><div><label>Tanggal / tahun diagnosis</label><input type="text" data-k="Tanggal/Tahun"></div><div><label>Lama perawatan (hari)</label><input type="text" data-k="Lama Perawatan (hari)" inputmode="numeric"></div></div>
+<div class="row"><div><label>Nama rumah sakit</label><input type="text" data-k="Rumah Sakit"></div><div><label>Nama dokter</label><input type="text" data-k="Dokter"></div></div>
+<label>Tindakan yang dilakukan (operasi / terapi / dll)</label><input type="text" data-k="Tindakan">
+<label>Apakah ada terapi lanjutan?</label>
+<div class="seg"><label><input type="radio" data-k="Terapi Lanjutan" value="Ya">Ya</label><label><input type="radio" data-k="Terapi Lanjutan" value="Tidak">Tidak</label></div>
+<div class="sub2 hidden jel"><label>Jelaskan terapi lanjutan</label><input type="text" data-k="Penjelasan Terapi"></div>
+<label>Obat rutin yang masih dikonsumsi sampai saat ini</label><input type="text" data-k="Obat Rutin"></div>
+</template>
+
+<template id="tB">
+<div class="entry"><div class="ehead"><b class="ttl"></b><button type="button" class="del rm">Hapus</button></div>
+<label>Tempat kontrol (RS / klinik / dokter)</label><input type="text" data-k="Tempat Kontrol">
+<label>Diagnosis</label><input type="text" data-k="Diagnosis">
+<label>Frekuensi kontrol</label><input type="text" data-k="Frekuensi Kontrol">
+<label>Masih kontrol sampai sekarang?</label>
+<div class="seg"><label><input type="radio" data-k="Masih Kontrol" value="Ya">Ya</label><label><input type="radio" data-k="Masih Kontrol" value="Tidak">Tidak</label></div></div>
+</template>
+
+<template id="tC">
+<div class="entry"><div class="ehead"><b class="ttl"></b><button type="button" class="del rm">Hapus</button></div>
+<div class="row"><div><label>Tahun kejadian</label><input type="text" data-k="Tahun" inputmode="numeric"></div><div><label>Jenis kecelakaan</label><input type="text" data-k="Jenis"></div></div>
+<label>Tindakan medis (operasi / pasang pen / implant / dll)</label><input type="text" data-k="Tindakan Medis">
+<label>Kondisi saat ini</label><input type="text" data-k="Kondisi Saat Ini"></div>
+</template>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+var cfg={A:{t:'tA',n:'Rawat inap',label:'Penyakit'},B:{t:'tB',n:'Rawat jalan',label:'Penyakit'},C:{t:'tC',n:'Kecelakaan / operasi',label:'Kejadian'}};
+function renum(k){document.querySelectorAll('#list'+k+' .entry').forEach(function(e,i){$('.ttl',e).textContent=cfg[k].label+' '+(i+1)})}
+function addEntry(k){
+  var e=document.importNode($('#'+cfg[k].t).content,true).firstElementChild;
+  $('#list'+k).appendChild(e);
+  $('.rm',e).onclick=function(){e.remove();renum(k)};
+  var r=e.querySelectorAll('input[data-k="Terapi Lanjutan"]');
+  r.forEach(function(x){x.onchange=function(){var j=$('.jel',e);if(j)j.classList.toggle('hidden',x.value!=='Ya')}});
+  renum(k);
+}
+['A','B','C'].forEach(function(k){
+  $('#add'+k).onclick=function(){addEntry(k)};
+  document.querySelectorAll('input[name="'+k+'"]').forEach(function(r){r.onchange=function(){
+    var on=r.value==='Pernah';$('#wrap'+k).classList.toggle('hidden',!on);
+    if(on&&!$('#list'+k).children.length)addEntry(k);
+  }});
+});
+document.querySelectorAll('input[name="D"]').forEach(function(r){r.onchange=function(){$('#wrapD').classList.toggle('hidden',r.value!=='Pernah')}});
+document.querySelectorAll('input[name="dAbn"]').forEach(function(r){r.onchange=function(){$('#dJelasWrap').classList.toggle('hidden',r.value!=='Ya')}});
+$('#tgl').onchange=function(){
+  var v=this.value;if(!v){$('#usia').value='';return}
+  var b=new Date(v),n=new Date(),a=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth();
+  if(m<0||(m===0&&n.getDate()<b.getDate()))a--;
+  $('#usia').value=a>=0?a+' tahun':'';
+};
+var files=[];
+function renderFiles(){
+  var box=$('#thumbs');box.innerHTML='';
+  files.forEach(function(f,i){
+    var d=document.createElement('div');d.className='th';
+    if(f.type.indexOf('image/')===0){var im=document.createElement('img');im.src=f.url;im.alt=f.name;d.appendChild(im)}
+    else{var s=document.createElement('span');s.textContent='PDF';d.appendChild(s)}
+    var n=document.createElement('small');n.textContent=f.name;d.appendChild(n);
+    var b=document.createElement('button');b.type='button';b.className='del';b.textContent='Hapus';
+    b.onclick=function(){URL.revokeObjectURL(f.url);files.splice(i,1);renderFiles()};d.appendChild(b);
+    box.appendChild(d);
+  });
+  $('#fcount').textContent=files.length?files.length+' file dilampirkan':'Belum ada file';
+}
+function addFiles(list){
+  Array.prototype.forEach.call(list,function(f){
+    if(f.type.indexOf('image/')===0||f.type==='application/pdf')files.push({file:f,name:f.name||'foto.jpg',type:f.type,url:URL.createObjectURL(f)});
+  });
+  renderFiles();
+}
+$('#bCam').onclick=function(){$('#fCam').click()};
+$('#bPick').onclick=function(){$('#fPick').click()};
+$('#fCam').onchange=function(){addFiles(this.files);this.value=''};
+$('#fPick').onchange=function(){addFiles(this.files);this.value=''};
+function toJpeg(f){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res({d:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};im.onerror=rej;im.src=f.url})}
+async function exportPdf(){
+  var dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(!dl){msg('Export PDF hanya tersedia lewat halaman artifact di claude.ai.');return}
+  if(!window.jspdf){msg('Library PDF belum termuat. Coba lagi.');return}
+  try{
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=15,y=M;
+    build().split('\n').forEach(function(l,i){
+      doc.setFont('helvetica',(i===0||/^[A-E]\. |^DOKUMEN /.test(l))?'bold':'normal');doc.setFontSize(i===0?14:10.5);
+      doc.splitTextToSize(l||' ',W-2*M).forEach(function(p){if(y>280){doc.addPage();y=M}doc.text(p,M,y);y+=5.4});
+    });
+    for(var i=0;i<files.length;i++){
+      if(files[i].type.indexOf('image/')!==0)continue;
+      var o=await toJpeg(files[i]),r=Math.min((W-2*M)/o.w,(297-2*M-8)/o.h);
+      doc.addPage();doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Lampiran: '+files[i].name,M,M);doc.addImage(o.d,'JPEG',M,M+5,o.w*r,o.h*r);
+    }
+    var buf=doc.output('arraybuffer'),out=new Uint8Array(buf),pdfs=files.filter(function(f){return f.type==='application/pdf'});
+    if(pdfs.length&&window.PDFLib){
+      try{
+        var m=await PDFLib.PDFDocument.load(buf);
+        for(var k=0;k<pdfs.length;k++){var s=await PDFLib.PDFDocument.load(await pdfs[k].file.arrayBuffer(),{ignoreEncryption:true});var pg=await m.copyPages(s,s.getPageIndices());pg.forEach(function(p){m.addPage(p)})}
+        out=await m.save();
+      }catch(e){msg('PDF lampiran gagal digabung; form dan foto tetap diexport.')}
+    }
+    var nm=($('#nama').value.trim()||'nasabah').replace(/[^\w\- ]+/g,'').replace(/\s+/g,'_');
+    await dl.save({filename:'Riwayat_Kesehatan_'+nm+'.pdf',data:new Blob([out],{type:'application/pdf'})});
+    msg('PDF siap.');$('#after').classList.remove('hidden');
+  }catch(e){msg('Export PDF dibatalkan atau gagal.')}
+}
+$('#pdf').onclick=exportPdf;
+function radio(n){var x=document.querySelector('input[name="'+n+'"]:checked');return x?x.value:'-'}
+function val(s){return ($(s).value||'').trim()||'-'}
+function entries(k){
+  var out=[];
+  document.querySelectorAll('#list'+k+' .entry').forEach(function(e,i){
+    var lines=[cfg[k].label+' '+(i+1)+':'],done={};
+    e.querySelectorAll('[data-k]').forEach(function(f){
+      var key=f.getAttribute('data-k');
+      if(f.type==='radio'){if(done[key])return;done[key]=1;var c=e.querySelector('input[data-k="'+key+'"]:checked');lines.push('- '+key+': '+(c?c.value:'-'));return}
+      if(key==='Penjelasan Terapi'&&!f.value.trim())return;
+      lines.push('- '+key+': '+(f.value.trim()||'-'));
+    });
+    out.push(lines.join('\n'));
+  });
+  return out.join('\n\n');
+}
+function build(){
+  var t=['FORM RIWAYAT KESEHATAN NASABAH','','Nama: '+val('#nama'),'Tanggal lahir: '+val('#tgl'),'Usia: '+val('#usia'),'Tinggi badan: '+val('#tb')+' cm','Berat badan: '+val('#bb')+' kg',''];
+  var secs=[['A','A. RIWAYAT RAWAT INAP'],['B','B. RIWAYAT RAWAT JALAN'],['C','C. RIWAYAT KECELAKAAN / OPERASI']];
+  secs.forEach(function(s){
+    var v=radio(s[0]);t.push(s[1]+': '+v);
+    if(v==='Pernah'){var e=entries(s[0]);if(e)t.push('',e)}
+    t.push('');
+  });
+  var d=radio('D');t.push('D. RIWAYAT MEDICAL CHECK-UP: '+d);
+  if(d==='Pernah'){
+    t.push('- Tahun: '+val('#dTahun'),'- Hasil tidak normal: '+radio('dAbn'));
+    if(radio('dAbn')==='Ya')t.push('- Penjelasan: '+val('#dJelas'));
+    t.push('- Hasil sudah dilampirkan: '+($('#dLamp').checked?'Ya':'Belum'));
+  }
+  t.push('','DOKUMEN PENDUKUNG DILAMPIRKAN:');
+  if(files.length)files.forEach(function(f,i){t.push((i+1)+'. '+f.name)});else t.push('-');
+  t.push('','E. CATATAN TAMBAHAN: '+val('#catatan'));
+  $('#out').value=t.join('\n');
+  return $('#out').value;
+}
+function msg(s){$('#msg').textContent=s;setTimeout(function(){$('#msg').textContent=''},2500)}
+$('#gen').onclick=function(){build();msg('Ringkasan dibuat.')};
+$('#copy').onclick=function(){
+  var t=build();
+  function fb(){var o=$('#out');o.removeAttribute('readonly');o.select();try{document.execCommand('copy');msg('Teks disalin.')}catch(e){msg('Tekan lama pada teks, lalu pilih Salin.')}o.setAttribute('readonly','')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg('Teks disalin.')},fb)}else fb();
+};
+function wipe(){
+  document.querySelectorAll('input,textarea').forEach(function(f){if(f.type==='radio'||f.type==='checkbox')f.checked=false;else f.value=''});
+  ['A','B','C'].forEach(function(k){$('#list'+k).innerHTML='';$('#wrap'+k).classList.add('hidden')});
+  $('#wrapD').classList.add('hidden');$('#dJelasWrap').classList.add('hidden');
+  files.forEach(function(f){URL.revokeObjectURL(f.url)});files=[];renderFiles();
+  $('#after').classList.add('hidden');
+  try{localStorage.removeItem(KEY)}catch(e){}
+}
+$('#aYes').onclick=wipe;$('#aNo').onclick=function(){$('#after').classList.add('hidden')};
+var rt;$('#reset').onclick=function(){var b=this;if(b.dataset.arm){clearTimeout(rt);b.dataset.arm='';b.textContent='Kosongkan form';wipe();return}b.dataset.arm='1';b.textContent='Yakin? Klik lagi';rt=setTimeout(function(){b.dataset.arm='';b.textContent='Kosongkan form'},4000)};
+/* draft otomatis (teks saja, tersimpan di perangkat ini) */
+var KEY='rkn_draft_v1',restoring=false,tm;
+function snap(){
+  var s={f:{},r:{},e:{A:[],B:[],C:[]}};
+  ['nama','tgl','usia','tb','bb','dTahun','dJelas','catatan'].forEach(function(id){s.f[id]=$('#'+id).value});
+  s.f.dLamp=$('#dLamp').checked;
+  ['A','B','C','D','dAbn'].forEach(function(n){var x=document.querySelector('input[name="'+n+'"]:checked');s.r[n]=x?x.value:''});
+  ['A','B','C'].forEach(function(k){document.querySelectorAll('#list'+k+' .entry').forEach(function(e){
+    var o={};e.querySelectorAll('[data-k]').forEach(function(f){var key=f.getAttribute('data-k');if(f.type==='radio'){if(f.checked)o[key]=f.value}else o[key]=f.value});s.e[k].push(o)})});
+  return s;
+}
+function save(){if(restoring)return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
+function fire(el){el.dispatchEvent(new Event('change',{bubbles:true}))}
+function restore(){
+  var raw,s;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(!raw)return;try{s=JSON.parse(raw)}catch(e){return}
+  restoring=true;
+  try{
+    Object.keys(s.f).forEach(function(id){var el=$('#'+id);if(!el)return;if(id==='dLamp')el.checked=!!s.f[id];else el.value=s.f[id]});
+    ['A','B','C','D','dAbn'].forEach(function(n){if(!s.r[n])return;var x=document.querySelector('input[name="'+n+'"][value="'+s.r[n]+'"]');if(x){x.checked=true;fire(x)}});
+    ['A','B','C'].forEach(function(k){
+      var arr=s.e[k]||[];if(!arr.length)return;
+      while($('#list'+k).children.length<arr.length)addEntry(k);
+      document.querySelectorAll('#list'+k+' .entry').forEach(function(e,i){var o=arr[i]||{};
+        e.querySelectorAll('[data-k]').forEach(function(f){var key=f.getAttribute('data-k');
+          if(f.type==='radio'){if(o[key]===f.value){f.checked=true;fire(f)}}else if(o[key]!==undefined)f.value=o[key]})});
+    });
+  }catch(e){}
+  restoring=false;
+  if(s.f&&(s.f.nama||s.f.tb||s.f.bb))msg('Draft sebelumnya dipulihkan (foto/file perlu dilampirkan ulang).');
+}
+function sched(){clearTimeout(tm);tm=setTimeout(save,400)}
+['input','change','click'].forEach(function(ev){document.addEventListener(ev,sched)});
+window.addEventListener('pagehide',save);
+restore();
+})();
+</script>
+</body>
+</html>
